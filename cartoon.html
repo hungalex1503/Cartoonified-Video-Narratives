@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Cartoonified Video Narratives – Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --primary:#FFB703; --deep:#023047; --sky:#8ECAE6; --bg:#F9FAFB; --muted:#6B7280;
+      --radius:20px; --shadow:0 10px 25px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial}
+    body{margin:0;background:var(--bg);color:#111}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:100%;max-width:760px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+    h1,h2{margin:0 0 12px}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;cursor:pointer;font-weight:600}
+    .btn.primary{background:var(--primary);color:#fff}
+    .btn.deep{background:var(--deep);color:#fff}
+    .btn.sky{background:var(--sky);color:#06314b}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .dropzone{border:2px dashed #D1D5DB;border-radius:16px;padding:28px;text-align:center;background:#fff}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .chip{font-size:12px;background:#eef6ff;color:#1f4d6b;padding:6px 10px;border-radius:999px}
+    .progress{width:100%;height:12px;background:#EEF2F7;border-radius:999px;overflow:hidden}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,#FFB703,#FB8500);transition:width .3s}
+    .steps{background:#F8FAFC;border-radius:14px;padding:14px;margin:14px 0}
+    .step{font-size:14px;margin:6px 0}
+    .ok{color:#0f766e} .wait{color:#b45309}
+    video{width:100%;border-radius:16px;background:#000}
+    .video-wrap{position:relative}
+    .subtitle{
+      position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
+      color:#fff;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:8px;
+      text-shadow:0 2px 3px rgba(0,0,0,.8);font-weight:600
+    }
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .link{color:#0ea5e9;text-decoration:none;font-weight:600}
+    .footer{margin-top:14px;font-size:13px;color:#6b7280}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="topbar">
+        <h1>Cartoonified Video Narratives</h1>
+        <nav class="row">
+          <button class="btn sky" id="aboutBtn">About</button>
+        </nav>
+      </div>
+
+      <!-- UPLOAD -->
+      <section id="screen-upload">
+        <p class="muted">Upload a video to start cartoonification.</p>
+        <div class="dropzone" id="dropzone">
+          <p class="muted">Drag & drop your video here</p>
+          <div class="chips">
+            <span class="chip">MP4</span><span class="chip">MOV</span>
+            <span class="chip">≤ 30 MB</span>
+          </div>
+          <div style="margin-top:12px">
+            <input type="file" accept="video/mp4,video/quicktime" id="file" style="display:none" />
+            <button class="btn primary" id="selectBtn">Select Video</button>
+          </div>
+        </div>
+        <div class="footer">Powered by AnimeGANv2 + Whisper + gTTS (demo simulation)</div>
+      </section>
+
+      <!-- PROCESSING -->
+      <section id="screen-processing" style="display:none">
+        <h2>Processing your video…</h2>
+        <div class="progress" style="margin:12px 0 10px">
+          <div class="bar" id="bar"></div>
+        </div>
+        <div class="steps">
+          <div class="step" id="s1">✔ Step 1: Scene segmentation <span class="ok">(done)</span></div>
+          <div class="step" id="s2">✔ Step 2: Whisper transcription <span class="ok">(done)</span></div>
+          <div class="step" id="s3">✔ Step 3: gTTS narration synthesis <span class="ok">(done)</span></div>
+          <div class="step" id="s4">⏳ Step 4: AnimeGANv2 cartoonification <span class="wait">(processing)</span></div>
+        </div>
+        <div class="row">
+          <button class="btn deep" id="viewBtn" disabled>View Result</button>
+          <button class="btn" id="cancelBtn">Cancel</button>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section id="screen-result" style="display:none">
+        <h2>Result Preview</h2>
+        <div class="video-wrap">
+          <video id="player" controls playsinline></video>
+          <div class="subtitle" id="subtitle">“Xin chào! Đây là video hoạt hình của bạn.”</div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="reprocessBtn">Reprocess</button>
+          <a class="btn deep" id="downloadBtn" download="cartoonified.mp4">Download MP4</a>
+        </div>
+        <div class="footer">Stylized by AnimeGANv2 (simulated), narrated by gTTS (vi-VN)</div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="screen-about" style="display:none">
+        <h2>About</h2>
+        <p class="muted">
+          This interactive mock simulates the product flow: Upload → Processing → Preview/Download.
+          In the real app: segmentation (OpenCV/PySceneDetect), Whisper (STT), gTTS (TTS), AnimeGANv2 (style transfer).
+        </p>
+        <div class="row" style="margin-top:10px">
+          <button class="btn deep" id="backHomeBtn">Back to Home</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+    const screens = {
+      upload: $('screen-upload'),
+      processing: $('screen-processing'),
+      result: $('screen-result'),
+      about: $('screen-about')
+    };
+    function show(name){
+      Object.values(screens).forEach(el=>el.style.display='none');
+      screens[name].style.display='block';
+    }
+
+    let fileBlobUrl = null;
+    let progress = 0, timer = null;
+
+    $('selectBtn').onclick = ()=> $('file').click();
+    $('aboutBtn').onclick = ()=> show('about');
+    $('backHomeBtn').onclick = ()=> show('upload');
+
+    $('file').addEventListener('change', (e)=>{
+      const file = e.target.files[0];
+      if (file) {
+        if (fileBlobUrl) URL.revokeObjectURL(fileBlobUrl);
+        fileBlobUrl = URL.createObjectURL(file);
+        startProcessing();
+      }
+    });
+
+    const dz = $('dropzone');
+    dz.addEventListener('dragover', (e)=>{ e.preventDefault(); dz.style.background='#f3f4f6'; });
+    dz.addEventListener('dragleave', ()=> dz.style.background='#fff');
+    dz.addEventListener('drop', (e)=>{
+      e.preventDefault(); dz.style.background='#fff';
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        if (fileBlobUrl) URL.revokeObjectURL(fileBlobUrl);
+        fileBlobUrl = URL.createObjectURL(file);
+        startProcessing();
+      }
+    });
+
+    function startProcessing(){
+      show('processing');
+      progress = 0; $('bar').style.width = '0%';
+      $('viewBtn').disabled = true;
+      $('s4').innerHTML = '⏳ Step 4: AnimeGANv2 cartoonification <span class="wait">(processing)</span>';
+
+      if (timer) clearInterval(timer);
+      timer = setInterval(()=>{
+        progress = Math.min(100, progress + Math.floor(Math.random()*18)+6);
+        $('bar').style.width = progress + '%';
+        if (progress >= 100) {
+          clearInterval(timer);
+          $('s4').innerHTML = '✔ Step 4: AnimeGANv2 cartoonification <span class="ok">(done)</span>';
+          $('viewBtn').disabled = false;
+        }
+      }, 500);
+    }
+
+    $('viewBtn').onclick = ()=>{
+      show('result');
+      const player = $('player');
+      // Use selected file if exists, else fallback to sample.mp4 in same folder
+      player.src = fileBlobUrl || 'sample.mp4';
+      player.play().catch(()=>{ /* autoplay might be blocked */ });
+      // Set download link (simulated processed output = original file)
+      if (fileBlobUrl) $('downloadBtn').href = fileBlobUrl; else $('downloadBtn').href = 'sample.mp4';
+    };
+
+    $('cancelBtn').onclick = ()=>{
+      if (timer) clearInterval(timer);
+      show('upload');
+    };
+
+    $('reprocessBtn').onclick = ()=>{
+      startProcessing();
+    };
+  </script>
+</body>
+</html>

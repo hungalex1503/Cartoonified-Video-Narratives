@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartoonified Video Narratives</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #2e4cff, #050816);
+      color: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      opacity: 0.85;
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: rgba(8, 11, 30, 0.9);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      opacity: 0.9;
+    }
+
+    .video-wrapper {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .video-block h3 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      opacity: 0.9;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #000;
+    }
+
+    .upload-box {
+      background: rgba(8, 11, 30, 0.9);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .upload-box input[type="file"] {
+      margin-top: 6px;
+      padding: 6px;
+      background: #1b1f3b;
+      color: #fff;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .upload-box h3 {
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    ul.steps {
+      list-style: none;
+      margin-top: 6px;
+    }
+
+    ul.steps li {
+      margin: 4px 0;
+      padding-left: 18px;
+      position: relative;
+      font-size: 0.9rem;
+      opacity: 0.95;
+    }
+
+    ul.steps li::before {
+      content: "•";
+      position: absolute;
+      left: 4px;
+      color: #4fd1c5;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 0.8rem;
+      opacity: 0.8;
+      text-align: center;
+    }
+
+    #statusText {
+      font-size: 0.85rem;
+      margin-top: 6px;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Cartoonified Video Narratives</h1>
+      <p>
+        Automatic pipeline: Whisper subtitles · gTTS narration · OpenCV cartoon filter · MoviePy merging
+      </p>
+    </header>
+
+    <section class="grid">
+      <!-- Cột trái: Upload + preview + video kết quả -->
+      <div class="card">
+        <h2>Upload & Demo</h2>
+
+        <div class="upload-box">
+          <h3>1. Upload your video</h3>
+          <input type="file" id="videoUpload" accept="video/mp4,video/*">
+          <p id="statusText">Select a video file to start processing.</p>
+        </div>
+
+        <div class="video-wrapper">
+          <div class="video-block">
+            <h3>Uploaded video preview</h3>
+            <video id="uploadedVideoPreview" controls style="display:none;">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+
+          <div class="video-block">
+            <h3>Cartoonified + TTS + Subtitles (Processed)</h3>
+            <video id="resultVideo" controls style="display:none;">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cột phải: mô tả project -->
+      <div class="card">
+        <h2>Project Overview</h2>
+        <p>
+          This project builds an end-to-end pipeline that transforms a normal talking-head
+          video into a stylized cartoon video with automatic narration and subtitles.
+          The processing is implemented in Python, while this page provides a simple visual
+          overview and demo of the results.
+        </p>
+
+        <h2 style="margin-top: 14px;">Pipeline</h2>
+        <ul class="steps">
+          <li>Extract audio from the input video using MoviePy.</li>
+          <li>Transcribe speech to text and export <code>.srt</code> subtitles via Whisper.</li>
+          <li>Generate narration audio from subtitles using gTTS (Text-to-Speech).</li>
+          <li>Apply OpenCV-based cartoon filter to every video frame.</li>
+          <li>Merge cartoon video with TTS audio via MoviePy.</li>
+          <li>Burn subtitles onto the final cartoon video using FFmpeg.</li>
+        </ul>
+
+        <h2 style="margin-top: 14px;">How to run locally</h2>
+        <ul class="steps">
+          <li>Activate virtual environment: <code>venv\Scripts\activate</code></li>
+          <li>Start backend: <code>python app.py</code></li>
+          <li>Open: <code>http://127.0.0.1:5000</code> in your browser.</li>
+          <li>Upload a video and wait for the processed cartoonified output.</li>
+        </ul>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      All heavy processing (Whisper, gTTS, OpenCV, MoviePy) runs in Python on your machine. This web page is just a local demo UI.
+    </p>
+  </div>
+
+  <script>
+    const uploadInput = document.getElementById("videoUpload");
+    const previewVideo = document.getElementById("uploadedVideoPreview");
+    const resultVideo = document.getElementById("resultVideo");
+    const statusText = document.getElementById("statusText");
+
+    uploadInput.addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) return;
+
+      // 1) Preview local video
+      const localUrl = URL.createObjectURL(file);
+      previewVideo.src = localUrl;
+      previewVideo.style.display = "block";
+      previewVideo.load();
+
+      // 2) Gửi file lên backend
+      const formData = new FormData();
+      formData.append("video", file);
+
+      statusText.textContent = "Uploading & processing... This may take 30–90 seconds depending on video length.";
+      resultVideo.style.display = "none";
+      resultVideo.removeAttribute("src");
+      resultVideo.load();
+
+      fetch("/upload", {
+        method: "POST",
+        body: formData
+      })
+        .then(res => res.json())
+        .then(data => {
+          console.log("Response from server:", data);
+          if (data.error) {
+            statusText.textContent = "Error: " + data.error;
+            alert("Error: " + data.error);
+            return;
+          }
+
+          const outUrl = data.video_url;  // ví dụ "/output/myvideo_cartoon_tts_subbed.mp4"
+          statusText.textContent = "Done! Playing processed cartoonified video.";
+          resultVideo.src = outUrl;
+          resultVideo.style.display = "block";
+          resultVideo.load();
+          resultVideo.play();
+        })
+        .catch(err => {
+          console.error(err);
+          statusText.textContent = "Upload or processing error. Check Flask terminal for details.";
+          alert("Có lỗi khi upload/processing. Xem terminal Flask để biết thêm.");
+        });
+    });
+  </script>
+</body>
+</html>
